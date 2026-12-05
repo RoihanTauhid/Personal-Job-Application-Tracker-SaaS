@@ -1,0 +1,451 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Application Detail — CareerTrack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#3232C1',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#E8E8FF',
+        'on-primary-soft': '#222296',
+        'primary-hover': '#26269E',
+        'secondary': '#719FDB',
+        'on-secondary': '#0F172A',
+        'secondary-soft': '#EAF1FF',
+        'on-secondary-soft': '#1E40AF',
+        'background': '#EFF3FB',
+        'on-background': '#172033',
+        'surface': '#FFFFFF',
+        'on-surface': '#172033',
+        'surface-subtle': '#F8FAFC',
+        'on-surface-subtle': '#475569',
+        'text-secondary': '#64748B',
+        'text-muted': '#94A3B8',
+        'border': '#E2E8F0',
+        'border-strong': '#CBD5E1',
+        'success': '#16A34A',
+        'on-success': '#272727',
+        'success-soft': '#DCFCE7',
+        'on-success-soft': '#15803D',
+        'warning': '#D97706',
+        'on-warning': '#2A2A2A',
+        'warning-soft': '#FEF3C7',
+        'on-warning-soft': '#B45309',
+        'danger': '#DC2626',
+        'on-danger': '#FFFFFF',
+        'danger-soft': '#FEE2E2',
+        'on-danger-soft': '#B91C1C',
+        'info-soft': '#E0F2FE',
+        'on-info-soft': '#0369A1',
+        'offering-soft': '#CCFBF1',
+        'on-offering-soft': '#0F766E',
+        'neutral-soft': '#F1F5F9',
+        'on-neutral-soft': '#475569',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Icon Rail (Desktop) -->
+    <aside class="hidden lg:flex flex-col items-center justify-between w-16 shrink-0 bg-surface border-r border-border py-lg min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col items-center gap-xl">
+        <a href="../dashboard/Dashboard.html" aria-label="CareerTrack Home" class="w-10 h-10 rounded-lg bg-primary text-on-primary flex items-center justify-center shadow-sm">
+          <i data-lucide="layers" class="w-5 h-5" aria-hidden="true"></i>
+        </a>
+        <nav aria-label="Quick Rail" class="flex flex-col items-center gap-sm">
+          <a href="../dashboard/Dashboard.html" aria-label="Dashboard" class="w-10 h-10 rounded-lg text-text-secondary hover:bg-surface-subtle hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <i data-lucide="layout-dashboard" class="w-5 h-5" aria-hidden="true"></i>
+          </a>
+          <a href="../applications/Applications.html" aria-label="Applications" class="w-10 h-10 rounded-lg bg-primary-soft text-primary flex items-center justify-center">
+            <i data-lucide="briefcase" class="w-5 h-5" aria-hidden="true"></i>
+          </a>
+          <a href="../my-cvs/MyCvs.html" aria-label="My CVs" class="w-10 h-10 rounded-lg text-text-secondary hover:bg-surface-subtle hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <i data-lucide="file-text" class="w-5 h-5" aria-hidden="true"></i>
+          </a>
+          <a href="../trash/Trash.html" aria-label="Trash" class="w-10 h-10 rounded-lg text-text-secondary hover:bg-surface-subtle hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <i data-lucide="trash-2" class="w-5 h-5" aria-hidden="true"></i>
+          </a>
+          <div class="w-6 h-px bg-border my-xs"></div>
+          <a href="../settings/Settings.html" aria-label="Settings" class="w-10 h-10 rounded-lg text-text-secondary hover:bg-surface-subtle hover:text-on-surface flex items-center justify-center transition-colors duration-state-change">
+            <i data-lucide="settings" class="w-5 h-5" aria-hidden="true"></i>
+          </a>
+        </nav>
+      </div>
+      <a href="../settings/Settings.html" aria-label="Profile" class="w-9 h-9 rounded-full overflow-hidden border border-border">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCa1eoJ1YaXIY55-PMTjCAJ5V6jtf18qPMKP4YQGSlmUlGl6oqHF-iZssYoaaWk_aiuMfzDv1D8bbuQ4DqBPBAnKcyIUXXQlN4T3LVPvwlFXVhEoFlvyolCoHDn1PQQnlUev8ZXI2N_A2qgUs2JAc_su5BXkWrPTp46mtXzMl3-Eqk3MiFg909ilE93EKmlALThO_Ong6i0zujH9ICUVGk0KyPb0qBb3PTX6YVpKXQlegiRaN8" alt="Raka Pratama" class="w-full h-full object-cover">
+      </a>
+    </aside>
+
+    <!-- Main Vertical Sidebar -->
+    <aside class="hidden md:flex flex-col justify-between w-56 shrink-0 bg-surface border-r border-border py-lg px-md min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-xl">
+        <div class="flex items-center justify-between px-sm">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">CareerTrack</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md px-sm py-xs rounded bg-primary-soft text-on-primary-soft">MVP</span>
+        </div>
+
+        <nav aria-label="Main Navigation" class="flex flex-col gap-xl">
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-subtle uppercase px-sm mb-xs">Workspace</span>
+            <a href="../dashboard/Dashboard.html" class="flex items-center justify-between px-md py-sm rounded-lg text-text-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change">
+              <span class="flex items-center gap-md">
+                <i data-lucide="layout-dashboard" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+              </span>
+            </a>
+            <a href="../applications/Applications.html" aria-current="page" class="flex items-center justify-between px-md py-sm rounded-lg bg-primary-soft text-primary transition-colors duration-state-change">
+              <span class="flex items-center gap-md">
+                <i data-lucide="briefcase" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Applications</span>
+              </span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-primary tabular-nums">24</span>
+            </a>
+            <a href="../my-cvs/MyCvs.html" class="flex items-center justify-between px-md py-sm rounded-lg text-text-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change">
+              <span class="flex items-center gap-md">
+                <i data-lucide="file-text" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">My CVs</span>
+              </span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary tabular-nums">3</span>
+            </a>
+            <a href="../trash/Trash.html" class="flex items-center justify-between px-md py-sm rounded-lg text-text-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change">
+              <span class="flex items-center gap-md">
+                <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Trash</span>
+              </span>
+              <span data-design-text-token="label-md" class="font-label text-label-md px-sm py-xs rounded-full bg-neutral-soft text-on-neutral-soft tabular-nums">3</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-subtle uppercase px-sm mb-xs">Account</span>
+            <a href="../settings/Settings.html" class="flex items-center gap-md px-md py-sm rounded-lg text-text-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change">
+              <i data-lucide="user" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Profile</span>
+            </a>
+            <a href="../settings/Settings.html#security" class="flex items-center gap-md px-md py-sm rounded-lg text-text-secondary hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change">
+              <i data-lucide="settings" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Settings</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="border-t border-border pt-lg px-xs">
+        <a href="../settings/Settings.html" class="flex items-center gap-md p-sm rounded-lg hover:bg-surface-subtle transition-colors duration-state-change">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCa1eoJ1YaXIY55-PMTjCAJ5V6jtf18qPMKP4YQGSlmUlGl6oqHF-iZssYoaaWk_aiuMfzDv1D8bbuQ4DqBPBAnKcyIUXXQlN4T3LVPvwlFXVhEoFlvyolCoHDn1PQQnlUev8ZXI2N_A2qgUs2JAc_su5BXkWrPTp46mtXzMl3-Eqk3MiFg909ilE93EKmlALThO_Ong6i0zujH9ICUVGk0KyPb0qBb3PTX6YVpKXQlegiRaN8" alt="Raka Pratama" class="w-9 h-9 rounded-full object-cover border border-border shrink-0">
+          <div class="min-w-0">
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">Raka Pratama</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary truncate">Frontend Dev</p>
+          </div>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0 pb-24 md:pb-0">
+      <!-- Contextual Detail Header -->
+      <header class="h-16 bg-surface border-b border-border px-lg lg:px-xl flex items-center justify-between gap-lg sticky top-0 z-20">
+        <a href="../applications/Applications.html" class="inline-flex items-center gap-sm text-text-secondary hover:text-on-surface transition-colors duration-state-change">
+          <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Back to Applications</span>
+        </a>
+        <div class="flex items-center gap-sm">
+          <a href="../settings/Settings.html" class="flex items-center gap-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCa1eoJ1YaXIY55-PMTjCAJ5V6jtf18qPMKP4YQGSlmUlGl6oqHF-iZssYoaaWk_aiuMfzDv1D8bbuQ4DqBPBAnKcyIUXXQlN4T3LVPvwlFXVhEoFlvyolCoHDn1PQQnlUev8ZXI2N_A2qgUs2JAc_su5BXkWrPTp46mtXzMl3-Eqk3MiFg909ilE93EKmlALThO_Ong6i0zujH9ICUVGk0KyPb0qBb3PTX6YVpKXQlegiRaN8" alt="Raka Pratama" class="w-8 h-8 rounded-full object-cover border border-border">
+            <span data-design-text-token="label-lg" class="hidden sm:inline font-label text-label-lg text-on-surface">Raka Pratama</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="flex-1 p-lg lg:p-xl flex flex-col gap-xl max-w-6xl w-full mx-auto">
+
+        <!-- Title + Action Bar -->
+        <section class="bg-surface border border-border rounded-lg p-xl shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-lg">
+          <div class="flex flex-col gap-sm">
+            <div class="flex flex-wrap items-center gap-md">
+              <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Frontend Engineer</h1>
+              <span id="currentStatusBadge" data-design-text-token="label-md" class="inline-flex items-center px-md py-xs rounded-full bg-warning-soft text-on-warning-soft font-label text-label-md">Interview</span>
+            </div>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">
+              GoTo Financial · Jakarta Selatan (Hybrid) · Applied 02 Mar 2026
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-sm">
+            <div class="relative">
+              <select id="statusQuickSelect" aria-label="Change status" class="px-md py-sm rounded-lg bg-secondary-soft border border-border text-on-secondary-soft font-label text-label-lg focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                <option value="Wishlist">Change Status: Wishlist</option>
+                <option value="Applied">Change Status: Applied</option>
+                <option value="Screening">Change Status: Screening</option>
+                <option value="Assessment">Change Status: Assessment</option>
+                <option value="Interview" selected>Change Status: Interview</option>
+                <option value="Offering">Change Status: Offering</option>
+                <option value="Accepted">Change Status: Accepted</option>
+                <option value="Rejected">Change Status: Rejected</option>
+                <option value="Withdrawn">Change Status: Withdrawn</option>
+              </select>
+            </div>
+            <a href="../applications/Applications.html" class="inline-flex items-center gap-xs px-lg py-sm rounded-lg bg-surface border border-border text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+              <i data-lucide="pencil" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Edit</span>
+            </a>
+            <button type="button" onclick="document.getElementById(&#39;detailDeleteModal&#39;).classList.remove(&#39;hidden&#39;)" class="inline-flex items-center gap-xs px-lg py-sm rounded-lg bg-danger-soft text-on-danger-soft hover:opacity-90 transition-colors duration-state-change">
+              <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Delete</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Detail Grid: Main Info (8 cols) + Status Timeline (4 cols) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+          <div class="lg:col-span-8 flex flex-col gap-xl">
+
+            <!-- Key Metadata -->
+            <div class="bg-surface border border-border rounded-lg p-xl shadow-sm">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface mb-lg">Application Details</h2>
+              <dl class="grid grid-cols-1 sm:grid-cols-2 gap-lg">
+                <div>
+                  <dt data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Company</dt>
+                  <dd data-design-text-token="body-md" class="font-body text-body-md text-on-surface mt-xs">GoTo Financial</dd>
+                </div>
+                <div>
+                  <dt data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Job Position</dt>
+                  <dd data-design-text-token="body-md" class="font-body text-body-md text-on-surface mt-xs">Frontend Engineer</dd>
+                </div>
+                <div>
+                  <dt data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Date Applied</dt>
+                  <dd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface mt-xs tabular-nums">02 Mar 2026</dd>
+                </div>
+                <div>
+                  <dt data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Salary</dt>
+                  <dd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface mt-xs tabular-nums">Rp 16.000.000 – Rp 20.000.000</dd>
+                </div>
+                <div>
+                  <dt data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Location</dt>
+                  <dd data-design-text-token="body-md" class="font-body text-body-md text-on-surface mt-xs">Jakarta Selatan, Indonesia</dd>
+                </div>
+                <div>
+                  <dt data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Work Location &amp; Type</dt>
+                  <dd data-design-text-token="body-md" class="font-body text-body-md text-on-surface mt-xs">Hybrid · Full-time</dd>
+                </div>
+                <div>
+                  <dt data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Original Job URL</dt>
+                  <dd class="mt-xs">
+                    <a href="#job-url" class="inline-flex items-center gap-xs text-primary hover:underline font-body text-body-md">
+                      <span data-design-text-token="body-md">careers.gotocompany.com/frontend</span>
+                      <i data-lucide="external-link" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                    </a>
+                  </dd>
+                </div>
+                <div>
+                  <dt data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">CV Used</dt>
+                  <dd class="mt-xs">
+                    <a href="../my-cvs/MyCvs.html" class="inline-flex items-center gap-xs text-primary hover:underline font-body text-body-md">
+                      <i data-lucide="file-text" class="w-4 h-4" aria-hidden="true"></i>
+                      <span data-design-text-token="body-md">CV Frontend Developer</span>
+                    </a>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            <!-- Job Description & Qualifications -->
+            <div class="bg-surface border border-border rounded-lg p-xl shadow-sm flex flex-col gap-lg">
+              <div>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface mb-sm">Job Description</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary text-pretty">
+                  Build and maintain responsive, high-performance web interfaces for merchant onboarding and payment dashboards using TypeScript, React, and modern CSS architecture. Collaborate closely with product designers and backend engineers to ship accessible features.
+                </p>
+              </div>
+              <div class="border-t border-border pt-lg">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface mb-sm">Qualifications</h2>
+                <ul class="list-disc pl-lg flex flex-col gap-xs text-text-secondary font-body text-body-md">
+                  <li>1–3 years of experience building production React / TypeScript web applications.</li>
+                  <li>Strong understanding of web accessibility, semantic HTML, and responsive layouts.</li>
+                  <li>Familiarity with REST/GraphQL APIs and automated frontend testing.</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Personal Notes -->
+            <div class="bg-surface border border-border rounded-lg p-xl shadow-sm flex flex-col gap-md">
+              <div class="flex items-center justify-between">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Personal Notes</h2>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Private</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface bg-surface-subtle border border-border rounded-lg p-lg text-pretty">
+                HR screening went well with Mbak Dinda. Technical interview scheduled for 06 Mar 2026 at 14:00 WIB — focus on React state management, performance optimization, and system design basics.
+              </p>
+            </div>
+          </div>
+
+          <!-- Status Timeline (4 cols) -->
+          <aside class="lg:col-span-4 bg-surface border border-border rounded-lg p-xl shadow-sm flex flex-col gap-lg">
+            <div>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Status Timeline</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Complete history of status transitions</p>
+            </div>
+
+            <ol id="statusTimelineList" class="flex flex-col gap-lg border-l-2 border-border pl-lg ml-xs">
+              <li class="relative">
+                <span class="w-3 h-3 rounded-full bg-warning border-2 border-surface absolute -left-[23px] top-1"></span>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Assessment → Interview</p>
+                <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-secondary mt-xs tabular-nums">04 Mar 2026 · 10:15</p>
+              </li>
+              <li class="relative">
+                <span class="w-3 h-3 rounded-full bg-primary border-2 border-surface absolute -left-[23px] top-1"></span>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Screening → Assessment</p>
+                <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-secondary mt-xs tabular-nums">03 Mar 2026 · 16:40</p>
+              </li>
+              <li class="relative">
+                <span class="w-3 h-3 rounded-full bg-on-info-soft border-2 border-surface absolute -left-[23px] top-1"></span>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Applied → Screening</p>
+                <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-secondary mt-xs tabular-nums">02 Mar 2026 · 14:20</p>
+              </li>
+              <li class="relative">
+                <span class="w-3 h-3 rounded-full bg-secondary border-2 border-surface absolute -left-[23px] top-1"></span>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Wishlist → Applied</p>
+                <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-secondary mt-xs tabular-nums">02 Mar 2026 · 09:05</p>
+              </li>
+            </ol>
+          </aside>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav aria-label="Mobile Navigation" class="md:hidden fixed bottom-0 inset-x-0 h-16 bg-surface border-t border-border flex items-center justify-around px-sm z-30">
+      <a href="../dashboard/Dashboard.html" class="flex flex-col items-center gap-xs text-text-secondary">
+        <i data-lucide="layout-dashboard" class="w-5 h-5" aria-hidden="true"></i>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Dashboard</span>
+      </a>
+      <a href="../applications/Applications.html" aria-current="page" class="flex flex-col items-center gap-xs text-primary">
+        <i data-lucide="briefcase" class="w-5 h-5" aria-hidden="true"></i>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Applications</span>
+      </a>
+      <a href="../my-cvs/MyCvs.html" class="flex flex-col items-center gap-xs text-text-secondary">
+        <i data-lucide="file-text" class="w-5 h-5" aria-hidden="true"></i>
+        <span data-design-text-token="label-md" class="font-label text-label-md">My CVs</span>
+      </a>
+      <a href="../trash/Trash.html" class="flex flex-col items-center gap-xs text-text-secondary">
+        <i data-lucide="trash-2" class="w-5 h-5" aria-hidden="true"></i>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Trash</span>
+      </a>
+      <a href="../settings/Settings.html" class="flex flex-col items-center gap-xs text-text-secondary">
+        <i data-lucide="settings" class="w-5 h-5" aria-hidden="true"></i>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Settings</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="detailDeleteModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-on-surface/40 flex items-center justify-center p-lg">
+    <div class="bg-surface border border-border rounded-xl shadow-xl w-full max-w-md p-xl flex flex-col gap-lg">
+      <div class="flex items-start gap-md">
+        <span class="w-10 h-10 rounded-full bg-danger-soft text-danger flex items-center justify-center shrink-0">
+          <i data-lucide="trash-2" class="w-5 h-5"></i>
+        </span>
+        <div>
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Move to Trash?</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary mt-xs">&#34;GoTo Financial — Frontend Engineer&#34; will be moved to Trash for 30 days before permanent deletion.</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-md">
+        <button type="button" onclick="document.getElementById(&#39;detailDeleteModal&#39;).classList.add(&#39;hidden&#39;)" class="px-lg py-sm rounded bg-surface border border-border text-on-surface hover:bg-surface-subtle">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Cancel</span>
+        </button>
+        <a href="../trash/Trash.html" class="px-lg py-sm rounded bg-danger text-on-danger hover:opacity-90">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Move to Trash</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const statusSelect = document.getElementById('statusQuickSelect');
+    const badge = document.getElementById('currentStatusBadge');
+    const timeline = document.getElementById('statusTimelineList');
+    let previousStatus = 'Interview';
+
+    statusSelect.addEventListener('change', (e) => {
+      const nextStatus = e.target.value;
+      badge.textContent = nextStatus;
+      const li = document.createElement('li');
+      li.className = 'relative';
+      li.innerHTML = `<span class="w-3 h-3 rounded-full bg-primary border-2 border-surface absolute -left-[23px] top-1"></span><p class="font-label text-label-lg text-on-surface">${previousStatus} → ${nextStatus}</p><p class="font-mono text-mono-sm text-text-secondary mt-xs tabular-nums">Just now</p>`;
+      timeline.prepend(li);
+      previousStatus = nextStatus;
+    });
+  </script>
+
+
+</body></html>

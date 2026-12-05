@@ -1,0 +1,257 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard (Mobile) — CareerTrack</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#3232C1',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#E8E8FF',
+        'on-primary-soft': '#222296',
+        'primary-hover': '#26269E',
+        'secondary': '#719FDB',
+        'on-secondary': '#0F172A',
+        'secondary-soft': '#EAF1FF',
+        'on-secondary-soft': '#1E40AF',
+        'background': '#EFF3FB',
+        'on-background': '#172033',
+        'surface': '#FFFFFF',
+        'on-surface': '#172033',
+        'surface-subtle': '#F8FAFC',
+        'on-surface-subtle': '#475569',
+        'text-secondary': '#64748B',
+        'text-muted': '#94A3B8',
+        'border': '#E2E8F0',
+        'border-strong': '#CBD5E1',
+        'success': '#16A34A',
+        'on-success': '#272727',
+        'success-soft': '#DCFCE7',
+        'on-success-soft': '#15803D',
+        'warning': '#D97706',
+        'on-warning': '#2A2A2A',
+        'warning-soft': '#FEF3C7',
+        'on-warning-soft': '#B45309',
+        'danger': '#DC2626',
+        'on-danger': '#FFFFFF',
+        'danger-soft': '#FEE2E2',
+        'on-danger-soft': '#B91C1C',
+        'info-soft': '#E0F2FE',
+        'on-info-soft': '#0369A1',
+        'offering-soft': '#CCFBF1',
+        'on-offering-soft': '#0F766E',
+        'neutral-soft': '#F1F5F9',
+        'on-neutral-soft': '#475569',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col pb-3xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Compact Mobile Topbar -->
+    <header class="h-14 bg-surface border-b border-border px-lg flex items-center justify-between gap-md sticky top-0 z-20">
+      <div class="flex items-center gap-sm">
+        <span class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0">
+          <i data-lucide="layers" class="w-4 h-4" aria-hidden="true"></i>
+        </span>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">CareerTrack</span>
+      </div>
+      <div class="flex items-center gap-sm">
+        <a href="../applications/Applications.html" aria-label="Search applications" class="w-9 h-9 rounded-lg bg-surface-subtle border border-border text-text-secondary flex items-center justify-center">
+          <i data-lucide="search" class="w-4 h-4" aria-hidden="true"></i>
+        </a>
+        <a href="../settings/Settings.html" aria-label="Profile" class="w-8 h-8 rounded-full overflow-hidden border border-border">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCa1eoJ1YaXIY55-PMTjCAJ5V6jtf18qPMKP4YQGSlmUlGl6oqHF-iZssYoaaWk_aiuMfzDv1D8bbuQ4DqBPBAnKcyIUXXQlN4T3LVPvwlFXVhEoFlvyolCoHDn1PQQnlUev8ZXI2N_A2qgUs2JAc_su5BXkWrPTp46mtXzMl3-Eqk3MiFg909ilE93EKmlALThO_Ong6i0zujH9ICUVGk0KyPb0qBb3PTX6YVpKXQlegiRaN8" alt="Raka Pratama" class="w-full h-full object-cover">
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1 p-lg flex flex-col gap-lg">
+
+      <!-- Greeting & CTA -->
+      <section class="flex flex-col gap-md">
+        <div>
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Good morning, Raka</h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-subtle mt-xs">
+            14 active applications · 3 interviews scheduled.
+          </p>
+        </div>
+        <a href="../applications/Applications.html" class="w-full py-md px-lg rounded-lg bg-primary text-on-primary flex items-center justify-center gap-sm">
+          <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Add Application</span>
+        </a>
+      </section>
+
+      <!-- 2-Column Summary Cards -->
+      <section aria-label="Summary metrics" class="grid grid-cols-2 gap-md">
+        <article class="bg-surface border border-border rounded-lg p-lg shadow-sm flex flex-col gap-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Total</span>
+          <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">24</span>
+        </article>
+        <article class="bg-surface border border-border rounded-lg p-lg shadow-sm flex flex-col gap-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Active</span>
+          <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary tabular-nums">14</span>
+        </article>
+        <article class="bg-surface border border-border rounded-lg p-lg shadow-sm flex flex-col gap-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Interviews</span>
+          <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-warning-soft tabular-nums">3</span>
+        </article>
+        <article class="bg-surface border border-border rounded-lg p-lg shadow-sm flex flex-col gap-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Offerings</span>
+          <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-offering-soft tabular-nums">1</span>
+        </article>
+        <article class="bg-surface border border-border rounded-lg p-lg shadow-sm flex flex-col gap-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Accepted</span>
+          <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-success-soft tabular-nums">1</span>
+        </article>
+        <article class="bg-surface border border-border rounded-lg p-lg shadow-sm flex flex-col gap-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Rejected</span>
+          <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-danger-soft tabular-nums">5</span>
+        </article>
+      </section>
+
+      <!-- Recent Applications (Mobile Card List) -->
+      <section class="flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Recent Applications</h2>
+          <a href="../applications/Applications.html" data-design-text-token="label-md" class="font-label text-label-md text-primary">View all</a>
+        </div>
+
+        <a href="../application-detail/ApplicationDetail.html" class="bg-surface border border-border rounded-lg p-lg shadow-sm flex flex-col gap-sm">
+          <div class="flex items-start justify-between gap-sm">
+            <div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Frontend Engineer</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">GoTo Financial · Hybrid</p>
+            </div>
+            <span data-design-text-token="label-md" class="px-md py-xs rounded-full bg-warning-soft text-on-warning-soft font-label text-label-md">Interview</span>
+          </div>
+          <div class="flex items-center justify-between text-text-secondary border-t border-border pt-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Full-time</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">02 Mar 2026</span>
+          </div>
+        </a>
+
+        <a href="../application-detail/ApplicationDetail.html" class="bg-surface border border-border rounded-lg p-lg shadow-sm flex flex-col gap-sm">
+          <div class="flex items-start justify-between gap-sm">
+            <div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">UI/UX Engineer</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Traveloka · Remote</p>
+            </div>
+            <span data-design-text-token="label-md" class="px-md py-xs rounded-full bg-offering-soft text-on-offering-soft font-label text-label-md">Offering</span>
+          </div>
+          <div class="flex items-center justify-between text-text-secondary border-t border-border pt-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Full-time</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">26 Feb 2026</span>
+          </div>
+        </a>
+
+        <a href="../application-detail/ApplicationDetail.html" class="bg-surface border border-border rounded-lg p-lg shadow-sm flex flex-col gap-sm">
+          <div class="flex items-start justify-between gap-sm">
+            <div>
+              <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Web Developer</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">Shopee Indonesia · On-site</p>
+            </div>
+            <span data-design-text-token="label-md" class="px-md py-xs rounded-full bg-primary-soft text-on-primary-soft font-label text-label-md">Assessment</span>
+          </div>
+          <div class="flex items-center justify-between text-text-secondary border-t border-border pt-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Full-time</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">24 Feb 2026</span>
+          </div>
+        </a>
+      </section>
+
+    </main>
+
+    <!-- Fixed Mobile Bottom Navigation -->
+    <nav aria-label="Mobile Navigation" class="fixed bottom-0 inset-x-0 h-16 bg-surface border-t border-border flex items-center justify-around px-sm z-30">
+      <a href="../dashboard/Dashboard.html" aria-current="page" class="flex flex-col items-center gap-xs text-primary">
+        <i data-lucide="layout-dashboard" class="w-5 h-5" aria-hidden="true"></i>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Dashboard</span>
+      </a>
+      <a href="../applications/Applications.html" class="flex flex-col items-center gap-xs text-text-secondary">
+        <i data-lucide="briefcase" class="w-5 h-5" aria-hidden="true"></i>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Apps</span>
+      </a>
+      <a href="../my-cvs/MyCvs.html" class="flex flex-col items-center gap-xs text-text-secondary">
+        <i data-lucide="file-text" class="w-5 h-5" aria-hidden="true"></i>
+        <span data-design-text-token="label-md" class="font-label text-label-md">My CVs</span>
+      </a>
+      <a href="../trash/Trash.html" class="flex flex-col items-center gap-xs text-text-secondary">
+        <i data-lucide="trash-2" class="w-5 h-5" aria-hidden="true"></i>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Trash</span>
+      </a>
+      <a href="../settings/Settings.html" class="flex flex-col items-center gap-xs text-text-secondary">
+        <i data-lucide="settings" class="w-5 h-5" aria-hidden="true"></i>
+        <span data-design-text-token="label-md" class="font-label text-label-md">Settings</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>
