@@ -369,8 +369,8 @@ export function ApplicationForm({
                 )}
               />
               {initialData &&
-              !initialData.cv_id &&
-              initialData.cv_name_snapshot ? (
+                !initialData.cv_id &&
+                initialData.cv_name_snapshot ? (
                 <p className="text-xs text-text-secondary">
                   CV sebelumnya (sudah dihapus): {initialData.cv_name_snapshot}
                 </p>
@@ -395,7 +395,7 @@ export function ApplicationForm({
         {/* Bagian 3: Deskripsi & Catatan */}
         <fieldset className="flex flex-col gap-4 border-t border-border pt-5">
           <legend className="text-sm font-medium text-primary mb-1">
-            3. Deskripsi &amp; Catatan
+            3. Deskripsi &amp; Catatan (Opsional)
           </legend>
 
           <div className="flex flex-col gap-1.5">
@@ -404,7 +404,7 @@ export function ApplicationForm({
                 Tempel Deskripsi / Deskripsi Pekerjaan
               </Label>
               <span className="text-xs text-text-secondary">
-                Disimpan sebagai teks biasa
+                Opsional
               </span>
             </div>
             <Textarea
