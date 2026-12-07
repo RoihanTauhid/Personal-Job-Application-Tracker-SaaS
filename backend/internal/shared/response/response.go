@@ -58,6 +58,9 @@ func Error(c *gin.Context, err error) {
 			"success": false,
 			"message": appErr.Message,
 		}
+		if appErr.Code != "" {
+			payload["code"] = appErr.Code
+		}
 		if len(appErr.Fields) > 0 {
 			payload["errors"] = appErr.Fields
 		}

@@ -42,11 +42,14 @@ func main() {
 	var existing models.User
 	err = db.Where("email = ?", email).First(&existing).Error
 	if err == nil {
+		now := time.Now().UTC()
 		updates := map[string]any{
-			"role":             models.RoleAdmin,
-			"account_status":   models.AccountStatusActive,
-			"suspended_reason": nil,
-			"updated_at":       time.Now().UTC(),
+			"role":              models.RoleAdmin,
+			"account_status":    models.AccountStatusActive,
+			"suspended_reason":  nil,
+			"email_verified":    true,
+			"email_verified_at": now,
+			"updated_at":        now,
 		}
 		if strings.TrimSpace(*passwordFlag) != "" {
 			if len(*passwordFlag) < 8 {
@@ -83,13 +86,16 @@ func main() {
 		fullName = "Jejak Karir Admin"
 	}
 
+	now := time.Now().UTC()
 	adminUser := models.User{
-		ID:            uuid.New(),
-		FullName:      fullName,
-		Email:         email,
-		PasswordHash:  hash,
-		Role:          models.RoleAdmin,
-		AccountStatus: models.AccountStatusActive,
+		ID:              uuid.New(),
+		FullName:        fullName,
+		Email:           email,
+		PasswordHash:    hash,
+		Role:            models.RoleAdmin,
+		AccountStatus:   models.AccountStatusActive,
+		EmailVerified:   true,
+		EmailVerifiedAt: &now,
 	}
 
 	err = db.Transaction(func(tx *gorm.DB) error {

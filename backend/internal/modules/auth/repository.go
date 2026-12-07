@@ -22,6 +22,10 @@ type Repository interface {
 	RotateRefreshToken(ctx context.Context, oldTokenID uuid.UUID, newToken *models.RefreshToken) error
 	RevokeRefreshTokenByHash(ctx context.Context, tokenHash string, revokedAt time.Time) error
 	RevokeAllUserTokens(ctx context.Context, userID uuid.UUID, revokedAt time.Time) error
+	CreateOTP(ctx context.Context, otp *models.EmailVerificationOTP) error
+	FindLatestOTPByUserID(ctx context.Context, userID uuid.UUID) (*models.EmailVerificationOTP, error)
+	IncrementOTPAttempts(ctx context.Context, otpID uuid.UUID) error
+	ConsumeOTPAndVerifyUser(ctx context.Context, otpID, userID uuid.UUID, verifiedAt time.Time) error
 }
 
 type gormRepository struct {
@@ -132,4 +136,54 @@ func (r *gormRepository) RevokeAllUserTokens(ctx context.Context, userID uuid.UU
 	return r.db.WithContext(ctx).Model(&models.RefreshToken{}).
 		Where("user_id = ? AND revoked_at IS NULL", userID).
 		Update("revoked_at", revokedAt).Error
+}
+
+func (r *gormRepository) CreateOTP(ctx context.Context, otp *models.EmailVerificationOTP) error {
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		now := time.Now().UTC()
+		if err := tx.Model(&models.EmailVerificationOTP{}).
+			Where("user_id = ? AND consumed_at IS NULL", otp.UserID).
+			Update("consumed_at", now).Error; err != nil {
+			return err
+		}
+		return tx.Create(otp).Error
+	})
+}
+
+func (r *gormRepository) FindLatestOTPByUserID(ctx context.Context, userID uuid.UUID) (*models.EmailVerificationOTP, error) {
+	var otp models.EmailVerificationOTP
+	err := r.db.WithContext(ctx).
+		Where("user_id = ?", userID).
+		Order("created_at DESC").
+		First(&otp).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, ErrNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &otp, nil
+}
+
+func (r *gormRepository) IncrementOTPAttempts(ctx context.Context, otpID uuid.UUID) error {
+	return r.db.WithContext(ctx).Model(&models.EmailVerificationOTP{}).
+		Where("id = ?", otpID).
+		Update("attempts", gorm.Expr("attempts + 1")).Error
+}
+
+func (r *gormRepository) ConsumeOTPAndVerifyUser(ctx context.Context, otpID, userID uuid.UUID, verifiedAt time.Time) error {
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := tx.Model(&models.EmailVerificationOTP{}).
+			Where("id = ?", otpID).
+			Update("consumed_at", verifiedAt).Error; err != nil {
+			return err
+		}
+		return tx.Model(&models.User{}).
+			Where("id = ?", userID).
+			Updates(map[string]any{
+				"email_verified":    true,
+				"email_verified_at": verifiedAt,
+				"updated_at":        verifiedAt,
+			}).Error
+	})
 }

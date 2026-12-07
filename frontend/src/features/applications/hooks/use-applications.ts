@@ -63,6 +63,32 @@ export function useUpdateApplication(id: string) {
   });
 }
 
+export function useUpdateApplicationStatus() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string;
+      payload: PartialApplicationPayload;
+    }) => applicationService.update(id, payload),
+    onSuccess: async (_data, variables) => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ["application", variables.id],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["application-history", variables.id],
+        }),
+        queryClient.invalidateQueries({ queryKey: ["applications"] }),
+        queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
+      ]);
+    },
+  });
+}
+
 export function useSoftDeleteApplication() {
   const queryClient = useQueryClient();
 

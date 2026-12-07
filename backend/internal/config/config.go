@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
@@ -28,9 +29,19 @@ type Config struct {
 	CookieSecure       bool
 	CookieSameSite     string
 	FrontendURL        string
-	StoragePath        string
-	TrashRetentionDays int
-	TrashCleanupCron   string
+	StoragePath               string
+	MigrationsPath            string
+	AutoMigrate               bool
+	TrashRetentionDays        int
+	TrashCleanupCron          string
+	EmailVerificationRequired bool
+	OTPTTLMinutes             int
+	SMTPHost                  string
+	SMTPPort                  int
+	SMTPUsername              string
+	SMTPPassword              string
+	SMTPFromName              string
+	SMTPFromEmail             string
 }
 
 // Load reads .env (if present) and parses environment variables into Config.
@@ -54,9 +65,19 @@ func Load() (*Config, error) {
 		CookieSecure:       getEnvBool("COOKIE_SECURE", false),
 		CookieSameSite:     strings.ToLower(getEnv("COOKIE_SAMESITE", "lax")),
 		FrontendURL:        strings.TrimRight(getEnv("FRONTEND_URL", "http://localhost:3000"), "/"),
-		StoragePath:        getEnv("STORAGE_PATH", "./storage/cvs"),
-		TrashRetentionDays: getEnvInt("TRASH_RETENTION_DAYS", 30),
-		TrashCleanupCron:   getEnv("TRASH_CLEANUP_CRON", "0 2 * * *"),
+		StoragePath:               getEnv("STORAGE_PATH", "./storage/cvs"),
+		MigrationsPath:            getEnv("MIGRATIONS_PATH", "./migrations"),
+		AutoMigrate:               getEnvBool("AUTO_MIGRATE", false),
+		TrashRetentionDays:        getEnvInt("TRASH_RETENTION_DAYS", 30),
+		TrashCleanupCron:          getEnv("TRASH_CLEANUP_CRON", "0 2 * * *"),
+		EmailVerificationRequired: getEnvBool("EMAIL_VERIFICATION_REQUIRED", true),
+		OTPTTLMinutes:             getEnvInt("OTP_TTL_MINUTES", 10),
+		SMTPHost:                  getEnv("SMTP_HOST", ""),
+		SMTPPort:                  getEnvInt("SMTP_PORT", 587),
+		SMTPUsername:              getEnv("SMTP_USERNAME", ""),
+		SMTPPassword:              getEnv("SMTP_PASSWORD", ""),
+		SMTPFromName:              getEnv("SMTP_FROM_NAME", "Jejak Karir"),
+		SMTPFromEmail:             getEnv("SMTP_FROM_EMAIL", ""),
 	}
 
 	if cfg.JWTAccessSecret == "" || cfg.JWTRefreshSecret == "" {
@@ -80,14 +101,18 @@ func (c *Config) DSN() string {
 
 // MigrationURL builds the PostgreSQL URL used by golang-migrate.
 func (c *Config) MigrationURL() string {
-	auth := c.DBUser
-	if c.DBPassword != "" {
-		auth = fmt.Sprintf("%s:%s", c.DBUser, c.DBPassword)
+	u := &url.URL{
+		Scheme:   "postgres",
+		Host:     fmt.Sprintf("%s:%s", c.DBHost, c.DBPort),
+		Path:     "/" + c.DBName,
+		RawQuery: "sslmode=" + url.QueryEscape(c.DBSSLMode),
 	}
-	return fmt.Sprintf(
-		"postgres://%s@%s:%s/%s?sslmode=%s",
-		auth, c.DBHost, c.DBPort, c.DBName, c.DBSSLMode,
-	)
+	if c.DBPassword != "" {
+		u.User = url.UserPassword(c.DBUser, c.DBPassword)
+	} else {
+		u.User = url.User(c.DBUser)
+	}
+	return u.String()
 }
 
 func getEnv(key, fallback string) string {

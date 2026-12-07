@@ -4,7 +4,9 @@ import type {
   LoginPayload,
   LoginResponseData,
   RegisterPayload,
+  ResendOTPPayload,
   User,
+  VerifyOTPPayload,
 } from "../types/auth.types";
 
 export const authService = {
@@ -14,6 +16,14 @@ export const authService = {
       payload
     );
     return res.data.data;
+  },
+
+  async verifyOTP(payload: VerifyOTPPayload): Promise<void> {
+    await apiClient.post("/auth/verify-otp", payload);
+  },
+
+  async resendOTP(payload: ResendOTPPayload): Promise<void> {
+    await apiClient.post("/auth/resend-otp", payload);
   },
 
   async login(payload: LoginPayload): Promise<LoginResponseData> {

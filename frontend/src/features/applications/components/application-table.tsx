@@ -2,13 +2,25 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Eye, MoreVertical, Pencil, Trash2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { StatusBadge } from "@/components/shared/status-badge";
 import {
+  Check,
+  ChevronDown,
+  Eye,
+  MoreVertical,
+  Pencil,
+  Trash2,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  APPLICATION_STATUSES,
   getEmploymentTypeLabel,
+  getStatusLabel,
   getWorkLocationLabel,
+  STATUS_BADGE_CLASSES,
+  STATUS_DOT_CLASSES,
+  type ApplicationStatus,
 } from "@/lib/constants/enums";
+import { cn } from "@/lib/utils/cn";
 import { formatDisplayDate } from "@/lib/utils/format";
 import type { PaginationMeta } from "@/types/api";
 import type { ApplicationListItem } from "../types/application.types";
@@ -16,9 +28,125 @@ import type { ApplicationListItem } from "../types/application.types";
 interface ApplicationTableProps {
   items: ApplicationListItem[];
   meta: PaginationMeta;
+  updatingId?: string | null;
   onPageChange: (page: number) => void;
+  onStatusChange: (item: ApplicationListItem, nextStatus: string) => void;
   onEdit: (id: string) => void;
   onDelete: (item: ApplicationListItem) => void;
+}
+
+function InlineStatusDropdown({
+  item,
+  openUpward,
+  disabled,
+  onSelect,
+}: {
+  item: ApplicationListItem;
+  openUpward: boolean;
+  disabled?: boolean;
+  onSelect: (nextStatus: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
+        setOpen(false);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
+
+  const badgeClass =
+    STATUS_BADGE_CLASSES[item.status as ApplicationStatus] ??
+    "bg-neutral-soft text-on-neutral-soft";
+
+  return (
+    <div ref={containerRef} className="relative inline-block">
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        aria-label={`Ubah status ${item.company_name}`}
+        className={cn(
+          "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium transition-opacity hover:opacity-85 cursor-pointer disabled:opacity-50",
+          badgeClass
+        )}
+      >
+        <span>{getStatusLabel(item.status)}</span>
+        <ChevronDown
+          className={cn(
+            "h-3 w-3 shrink-0 transition-transform duration-150",
+            open && "rotate-180"
+          )}
+          aria-hidden="true"
+        />
+      </button>
+
+      {open ? (
+        <div
+          role="listbox"
+          aria-label={`Pilih status untuk ${item.company_name}`}
+          className={cn(
+            "absolute right-0 md:left-0 md:right-auto w-48 max-h-60 overflow-y-auto rounded-lg border border-border bg-surface p-1 shadow-[0_10px_25px_-5px_rgba(23,32,51,0.14)] z-50",
+            openUpward ? "bottom-full mb-1" : "top-full mt-1"
+          )}
+        >
+          {APPLICATION_STATUSES.map((status) => {
+            const selected = status === item.status;
+            return (
+              <button
+                key={status}
+                type="button"
+                role="option"
+                aria-selected={selected}
+                onClick={() => {
+                  setOpen(false);
+                  if (status !== item.status) {
+                    onSelect(status);
+                  }
+                }}
+                className={cn(
+                  "flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer",
+                  selected
+                    ? "bg-primary-soft font-medium text-primary"
+                    : "text-on-surface hover:bg-surface-subtle"
+                )}
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <span
+                    className={cn(
+                      "h-2 w-2 rounded-full shrink-0",
+                      STATUS_DOT_CLASSES[status] ?? "bg-text-muted"
+                    )}
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{getStatusLabel(status)}</span>
+                </span>
+                {selected ? (
+                  <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 function MobileCardActions({
@@ -114,7 +242,9 @@ function MobileCardActions({
 export function ApplicationTable({
   items,
   meta,
+  updatingId,
   onPageChange,
+  onStatusChange,
   onEdit,
   onDelete,
 }: ApplicationTableProps) {
@@ -124,7 +254,7 @@ export function ApplicationTable({
   return (
     <section className="rounded-lg border border-border bg-surface shadow-[0_1px_2px_rgba(23,32,51,0.04)]">
       {/* Desktop & Tablet Table */}
-      <div className="hidden md:block overflow-x-auto">
+      <div className="hidden md:block overflow-x-auto md:overflow-visible">
         <table className="w-full border-collapse text-left">
           <thead className="border-b border-border bg-surface-subtle">
             <tr>
@@ -152,7 +282,7 @@ export function ApplicationTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {items.map((item) => (
+            {items.map((item, idx) => (
               <tr
                 key={item.id}
                 className="hover:bg-surface-subtle transition-colors duration-150"
@@ -178,7 +308,12 @@ export function ApplicationTable({
                   {getEmploymentTypeLabel(item.employment_type)}
                 </td>
                 <td className="px-4 py-3">
-                  <StatusBadge status={item.status} />
+                  <InlineStatusDropdown
+                    item={item}
+                    openUpward={items.length > 2 && idx >= items.length - 2}
+                    disabled={updatingId === item.id}
+                    onSelect={(nextStatus) => onStatusChange(item, nextStatus)}
+                  />
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center justify-end gap-1">
@@ -234,7 +369,12 @@ export function ApplicationTable({
               </Link>
 
               <div className="flex items-center gap-1 shrink-0">
-                <StatusBadge status={item.status} />
+                <InlineStatusDropdown
+                  item={item}
+                  openUpward={items.length > 2 && idx >= items.length - 2}
+                  disabled={updatingId === item.id}
+                  onSelect={(nextStatus) => onStatusChange(item, nextStatus)}
+                />
                 <MobileCardActions
                   item={item}
                   openUpward={items.length > 1 && idx === items.length - 1}

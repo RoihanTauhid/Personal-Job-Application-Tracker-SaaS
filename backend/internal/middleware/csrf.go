@@ -60,7 +60,10 @@ func CSRF(cfg *config.Config) gin.HandlerFunc {
 		}
 
 		path := c.Request.URL.Path
-		if path == "/api/v1/auth/login" || path == "/api/v1/auth/register" {
+		if path == "/api/v1/auth/login" ||
+			path == "/api/v1/auth/register" ||
+			path == "/api/v1/auth/verify-otp" ||
+			path == "/api/v1/auth/resend-otp" {
 			c.Next()
 			return
 		}
@@ -90,7 +93,7 @@ func CSRF(cfg *config.Config) gin.HandlerFunc {
 func isAllowedOrigin(c *gin.Context, allowedFrontendURL string) bool {
 	origin := strings.TrimRight(c.GetHeader("Origin"), "/")
 	if origin != "" {
-		return origin == allowedFrontendURL
+		return matchAllowedOrigin(origin, allowedFrontendURL)
 	}
 
 	referer := c.GetHeader("Referer")
@@ -104,7 +107,7 @@ func isAllowedOrigin(c *gin.Context, allowedFrontendURL string) bool {
 		return false
 	}
 	refOrigin := refURL.Scheme + "://" + refURL.Host
-	return strings.TrimRight(refOrigin, "/") == allowedFrontendURL
+	return matchAllowedOrigin(refOrigin, allowedFrontendURL)
 }
 
 func parseSameSite(mode string) http.SameSite {

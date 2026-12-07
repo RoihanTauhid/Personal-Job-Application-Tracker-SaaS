@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, Eye, EyeOff } from "lucide-react";
@@ -14,8 +15,11 @@ import { useLogin } from "../hooks/use-auth";
 import { loginSchema, type LoginFormValues } from "../schemas/auth.schema";
 
 export function LoginForm() {
+  const searchParams = useSearchParams();
+  const initialEmail = searchParams.get("email") ?? "";
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
   const loginMutation = useLogin();
 
   const {
@@ -25,11 +29,12 @@ export function LoginForm() {
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: "", password: "" },
+    defaultValues: { email: initialEmail, password: "" },
   });
 
   const onSubmit = async (values: LoginFormValues) => {
     setServerError(null);
+    setUnverifiedEmail(null);
     try {
       await loginMutation.mutateAsync(values);
     } catch (err) {
@@ -40,6 +45,9 @@ export function LoginForm() {
             setError(field, { message });
           }
         });
+      }
+      if (apiErr.code === "EMAIL_NOT_VERIFIED") {
+        setUnverifiedEmail(values.email);
       }
       setServerError(apiErr.message);
     }
@@ -73,7 +81,17 @@ export function LoginForm() {
           className="flex items-start gap-2.5 rounded-lg bg-danger-soft p-3 text-on-danger-soft"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span className="text-sm">{serverError}</span>
+          <div className="flex flex-col gap-1.5 text-sm">
+            <span>{serverError}</span>
+            {unverifiedEmail ? (
+              <Link
+                href={`/verify-email?email=${encodeURIComponent(unverifiedEmail)}`}
+                className="font-semibold underline underline-offset-2 hover:opacity-85"
+              >
+                Masukkan Kode OTP Verifikasi →
+              </Link>
+            ) : null}
+          </div>
         </div>
       ) : null}
 

@@ -36,3 +36,17 @@ export const registerSchema = z
   });
 
 export type RegisterFormValues = z.infer<typeof registerSchema>;
+
+export const verifyOtpSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .min(1, "Alamat email wajib diisi")
+    .email("Masukkan alamat email yang valid"),
+  code: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, "Kode OTP harus terdiri dari 6 digit angka"),
+});
+
+export type VerifyOtpFormValues = z.infer<typeof verifyOtpSchema>;

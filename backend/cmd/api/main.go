@@ -7,8 +7,13 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
+
+	"github.com/golang-migrate/migrate/v4"
+	_ "github.com/golang-migrate/migrate/v4/database/postgres"
+	_ "github.com/golang-migrate/migrate/v4/source/file"
 
 	"personal-job-tracker/internal/app"
 	"personal-job-tracker/internal/config"
@@ -23,6 +28,26 @@ func main() {
 	}
 
 	appLog := logger.New(cfg.AppEnv)
+
+	if cfg.AutoMigrate {
+		absMigrations, mErr := filepath.Abs(cfg.MigrationsPath)
+		if mErr != nil {
+			appLog.Error("failed to resolve migrations path", "error", mErr)
+			os.Exit(1)
+		}
+		m, mErr := migrate.New("file://"+absMigrations, cfg.MigrationURL())
+		if mErr != nil {
+			appLog.Error("failed to initialize database migrations", "error", mErr)
+			os.Exit(1)
+		}
+		if upErr := m.Up(); upErr != nil && !errors.Is(upErr, migrate.ErrNoChange) {
+			_, _ = m.Close()
+			appLog.Error("failed to apply database migrations", "error", upErr)
+			os.Exit(1)
+		}
+		_, _ = m.Close()
+		appLog.Info("database migrations checked and applied")
+	}
 
 	db, err := database.NewPostgres(cfg)
 	if err != nil {

@@ -22,6 +22,8 @@ func RegisterRoutes(api *gin.RouterGroup, h *Handler) {
 	sensitiveLimiter := middleware.NewRateLimiter(20, time.Minute).Middleware()
 
 	authGroup.POST("/register", sensitiveLimiter, h.Register)
+	authGroup.POST("/verify-otp", sensitiveLimiter, h.VerifyOTP)
+	authGroup.POST("/resend-otp", sensitiveLimiter, h.ResendOTP)
 	authGroup.POST("/login", sensitiveLimiter, h.Login)
 	authGroup.POST("/refresh", sensitiveLimiter, h.Refresh)
 	authGroup.POST("/logout", h.Logout)

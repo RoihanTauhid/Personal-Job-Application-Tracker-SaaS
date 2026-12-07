@@ -27,6 +27,12 @@ func NewRouter(c *Container) *gin.Engine {
 	validator.Init()
 
 	r := gin.New()
+	_ = r.SetTrustedProxies([]string{
+		"127.0.0.1/32",
+		"10.0.0.0/8",
+		"172.16.0.0/12",
+		"192.168.0.0/16",
+	})
 	r.MaxMultipartMemory = 8 << 20 // 8 MiB multipart memory cap (CV limit enforced at 5 MiB)
 
 	r.Use(middleware.RequestID())

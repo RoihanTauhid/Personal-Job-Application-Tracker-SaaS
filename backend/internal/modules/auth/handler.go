@@ -96,3 +96,33 @@ func (h *Handler) Logout(c *gin.Context) {
 	middleware.ClearAuthCookies(c, h.cfg)
 	response.Success(c, "Logout successful", nil)
 }
+
+func (h *Handler) VerifyOTP(c *gin.Context) {
+	var req VerifyOTPRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.ValidationError(c, "Validasi gagal", validator.FormatValidationErrors(err))
+		return
+	}
+
+	if err := h.svc.VerifyOTP(c.Request.Context(), req); err != nil {
+		response.Error(c, err)
+		return
+	}
+
+	response.Success(c, "Email berhasil diverifikasi. Silakan masuk.", nil)
+}
+
+func (h *Handler) ResendOTP(c *gin.Context) {
+	var req ResendOTPRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.ValidationError(c, "Validasi gagal", validator.FormatValidationErrors(err))
+		return
+	}
+
+	if err := h.svc.ResendOTP(c.Request.Context(), req); err != nil {
+		response.Error(c, err)
+		return
+	}
+
+	response.Success(c, "Jika email terdaftar dan belum terverifikasi, kode OTP baru telah dikirim.", nil)
+}

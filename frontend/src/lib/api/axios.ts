@@ -64,7 +64,9 @@ apiClient.interceptors.request.use(async (config) => {
   if (
     MUTATING_METHODS.has(method) &&
     !url.endsWith("/auth/login") &&
-    !url.endsWith("/auth/register")
+    !url.endsWith("/auth/register") &&
+    !url.endsWith("/auth/verify-otp") &&
+    !url.endsWith("/auth/resend-otp")
   ) {
     const token = await ensureCsrfToken();
     if (token) {

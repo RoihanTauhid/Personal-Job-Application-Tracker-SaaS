@@ -15,6 +15,7 @@ import (
 	"personal-job-tracker/internal/modules/features"
 	"personal-job-tracker/internal/modules/plans"
 	"personal-job-tracker/internal/modules/users"
+	"personal-job-tracker/internal/platform/mailer"
 	"personal-job-tracker/internal/platform/scheduler"
 	"personal-job-tracker/internal/platform/storage"
 )
@@ -45,9 +46,10 @@ func NewContainer(cfg *config.Config, db *gorm.DB, log *slog.Logger) (*Container
 	}
 
 	sched := scheduler.New(log)
+	mail := mailer.NewMailer(cfg, log)
 
 	authRepo := auth.NewRepository(db)
-	authSvc := auth.NewService(authRepo, cfg)
+	authSvc := auth.NewService(authRepo, cfg, mail)
 	authHandler := auth.NewHandler(authSvc, cfg)
 
 	usersRepo := users.NewRepository(db)

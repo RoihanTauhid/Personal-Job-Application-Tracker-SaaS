@@ -2,11 +2,13 @@ package auth_test
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -17,6 +19,7 @@ import (
 	"personal-job-tracker/internal/app"
 	"personal-job-tracker/internal/config"
 	"personal-job-tracker/internal/database"
+	"personal-job-tracker/internal/modules/auth"
 	"personal-job-tracker/internal/platform/logger"
 )
 
@@ -231,5 +234,139 @@ func TestAuthFlowAndRefreshRotation(t *testing.T) {
 	)
 	if res.Code != http.StatusUnauthorized {
 		t.Fatalf("expected 401 after reuse revoked all tokens, got %d", res.Code)
+	}
+}
+
+type captureMailer struct {
+	lastEmail string
+	lastCode  string
+}
+
+func (m *captureMailer) SendVerificationOTP(_ context.Context, toEmail, _ string, code string, _ int) error {
+	m.lastEmail = toEmail
+	m.lastCode = code
+	return nil
+}
+
+func TestEmailOTPVerificationFlow(t *testing.T) {
+	dbUser := os.Getenv("TEST_DB_USER")
+	if dbUser == "" {
+		dbUser = "roii"
+	}
+
+	cfg := &config.Config{
+		AppEnv:                    "test",
+		AppPort:                   "8080",
+		DBHost:                    "localhost",
+		DBPort:                    "5432",
+		DBUser:                    dbUser,
+		DBName:                    "personal_job_tracker_test",
+		DBSSLMode:                 "disable",
+		JWTAccessSecret:           "test-access-secret-key-32-chars-min",
+		JWTRefreshSecret:          "test-refresh-secret-key-32-chars-min",
+		JWTAccessTTL:              15 * time.Minute,
+		JWTRefreshTTL:             7 * 24 * time.Hour,
+		CookieSameSite:            "lax",
+		FrontendURL:               "http://localhost:3000",
+		StoragePath:               t.TempDir(),
+		TrashRetentionDays:        30,
+		TrashCleanupCron:          "0 2 * * *",
+		EmailVerificationRequired: true,
+		OTPTTLMinutes:             10,
+	}
+
+	absMigrations, _ := filepath.Abs("../../../migrations")
+	m, _ := migrate.New("file://"+absMigrations, cfg.MigrationURL())
+	if m != nil {
+		_ = m.Up()
+		_, _ = m.Close()
+	}
+
+	db, err := database.NewPostgres(cfg)
+	if err != nil {
+		t.Fatalf("connect test db: %v", err)
+	}
+
+	testEmail := "otp-user@example.com"
+	db.Exec("DELETE FROM users WHERE email = ?", testEmail)
+	defer func() {
+		db.Exec("DELETE FROM users WHERE email = ?", testEmail)
+		if sqlDB, err := db.DB(); err == nil {
+			_ = sqlDB.Close()
+		}
+	}()
+
+	container, err := app.NewContainer(cfg, db, logger.New("test"))
+	if err != nil {
+		t.Fatalf("new container: %v", err)
+	}
+	mailerMock := &captureMailer{}
+	authRepo := auth.NewRepository(db)
+	authSvc := auth.NewService(authRepo, cfg, mailerMock)
+	container.AuthHandler = auth.NewHandler(authSvc, cfg)
+
+	router := app.NewRouter(container)
+
+	// 1. Register sends OTP and returns requires_verification=true
+	regRes := doJSONRequest(t, router, http.MethodPost, "/api/v1/auth/register", map[string]string{
+		"full_name": "OTP User",
+		"email":     testEmail,
+		"password":  "StrongPass123",
+	}, nil, nil)
+	if regRes.Code != http.StatusCreated {
+		t.Fatalf("expected 201 on register, got %d (%s)", regRes.Code, regRes.Body.String())
+	}
+	if !strings.Contains(regRes.Body.String(), `"requires_verification":true`) {
+		t.Fatalf("expected requires_verification=true, got %s", regRes.Body.String())
+	}
+	if len(mailerMock.lastCode) != 6 || mailerMock.lastEmail != testEmail {
+		t.Fatalf("expected 6-digit OTP sent to %s, got code=%q email=%q", testEmail, mailerMock.lastCode, mailerMock.lastEmail)
+	}
+
+	// 2. Login before OTP verification -> 403 EMAIL_NOT_VERIFIED
+	loginBlocked := doJSONRequest(t, router, http.MethodPost, "/api/v1/auth/login", map[string]string{
+		"email":    testEmail,
+		"password": "StrongPass123",
+	}, nil, nil)
+	if loginBlocked.Code != http.StatusForbidden || !strings.Contains(loginBlocked.Body.String(), "EMAIL_NOT_VERIFIED") {
+		t.Fatalf("expected 403 EMAIL_NOT_VERIFIED, got %d (%s)", loginBlocked.Code, loginBlocked.Body.String())
+	}
+
+	// 3. Resend OTP immediately -> 429 cooldown enforced
+	resendCooldown := doJSONRequest(t, router, http.MethodPost, "/api/v1/auth/resend-otp", map[string]string{
+		"email": testEmail,
+	}, nil, nil)
+	if resendCooldown.Code != http.StatusTooManyRequests {
+		t.Fatalf("expected 429 on immediate resend-otp, got %d (%s)", resendCooldown.Code, resendCooldown.Body.String())
+	}
+
+	// 4. Wrong OTP -> 400
+	wrongOTP := "000000"
+	if mailerMock.lastCode == wrongOTP {
+		wrongOTP = "111111"
+	}
+	wrongRes := doJSONRequest(t, router, http.MethodPost, "/api/v1/auth/verify-otp", map[string]string{
+		"email": testEmail,
+		"code":  wrongOTP,
+	}, nil, nil)
+	if wrongRes.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 on wrong OTP, got %d (%s)", wrongRes.Code, wrongRes.Body.String())
+	}
+
+	// 5. Valid OTP -> 200 and then login succeeds
+	verifyRes := doJSONRequest(t, router, http.MethodPost, "/api/v1/auth/verify-otp", map[string]string{
+		"email": testEmail,
+		"code":  mailerMock.lastCode,
+	}, nil, nil)
+	if verifyRes.Code != http.StatusOK {
+		t.Fatalf("expected 200 on valid OTP, got %d (%s)", verifyRes.Code, verifyRes.Body.String())
+	}
+
+	loginOK := doJSONRequest(t, router, http.MethodPost, "/api/v1/auth/login", map[string]string{
+		"email":    testEmail,
+		"password": "StrongPass123",
+	}, nil, nil)
+	if loginOK.Code != http.StatusOK {
+		t.Fatalf("expected 200 on login after OTP verification, got %d (%s)", loginOK.Code, loginOK.Body.String())
 	}
 }

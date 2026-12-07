@@ -6,7 +6,12 @@ import { toast } from "sonner";
 import { clearClientCsrfToken } from "@/lib/api/axios";
 import { parseApiError } from "@/lib/api/api-error";
 import { authService } from "../services/auth.service";
-import type { LoginPayload, RegisterPayload } from "../types/auth.types";
+import type {
+  LoginPayload,
+  RegisterPayload,
+  ResendOTPPayload,
+  VerifyOTPPayload,
+} from "../types/auth.types";
 
 export const USER_PROFILE_QUERY_KEY = ["user-profile"] as const;
 
@@ -44,16 +49,49 @@ export function useRegister() {
 
   return useMutation({
     mutationFn: async (payload: RegisterPayload) => {
-      await authService.register(payload);
-      await authService.login({
-        email: payload.email,
-        password: payload.password,
-      });
+      const registered = await authService.register(payload);
+      if (!registered.requires_verification) {
+        await authService.login({
+          email: payload.email,
+          password: payload.password,
+        });
+      }
+      return registered;
     },
-    onSuccess: async () => {
+    onSuccess: async (registered) => {
+      if (registered.requires_verification) {
+        toast.success("Akun dibuat! Masukkan kode OTP yang dikirim ke email Anda.");
+        router.push(
+          `/verify-email?email=${encodeURIComponent(registered.email)}`
+        );
+        return;
+      }
       await queryClient.invalidateQueries({ queryKey: USER_PROFILE_QUERY_KEY });
       toast.success("Akun berhasil dibuat");
       router.replace("/dashboard");
+    },
+  });
+}
+
+export function useVerifyOTP() {
+  const router = useRouter();
+
+  return useMutation({
+    mutationFn: (payload: VerifyOTPPayload) => authService.verifyOTP(payload),
+    onSuccess: (_data, variables) => {
+      toast.success("Email berhasil diverifikasi! Silakan masuk.");
+      router.replace(
+        `/login?email=${encodeURIComponent(variables.email)}`
+      );
+    },
+  });
+}
+
+export function useResendOTP() {
+  return useMutation({
+    mutationFn: (payload: ResendOTPPayload) => authService.resendOTP(payload),
+    onSuccess: () => {
+      toast.success("Kode OTP baru telah dikirim jika email terdaftar.");
     },
   });
 }

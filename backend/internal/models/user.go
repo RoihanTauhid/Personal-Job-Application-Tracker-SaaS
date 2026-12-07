@@ -20,11 +20,13 @@ type User struct {
 	FullName        string    `gorm:"type:varchar(100);not null"`
 	Email           string    `gorm:"type:varchar(255);uniqueIndex;not null"`
 	PasswordHash    string    `gorm:"type:varchar(255);not null"`
-	Role            string    `gorm:"type:varchar(20);not null;default:'user'"`
-	AccountStatus   string    `gorm:"type:varchar(20);not null;default:'active'"`
-	SuspendedReason *string   `gorm:"type:text"`
-	CreatedAt       time.Time `gorm:"not null;default:now()"`
-	UpdatedAt       time.Time `gorm:"not null;default:now()"`
+	Role            string     `gorm:"type:varchar(20);not null;default:'user'"`
+	AccountStatus   string     `gorm:"type:varchar(20);not null;default:'active'"`
+	SuspendedReason *string    `gorm:"type:text"`
+	EmailVerified   bool       `gorm:"not null;default:false"`
+	EmailVerifiedAt *time.Time `gorm:"type:timestamptz"`
+	CreatedAt       time.Time  `gorm:"not null;default:now()"`
+	UpdatedAt       time.Time  `gorm:"not null;default:now()"`
 }
 
 func (User) TableName() string {

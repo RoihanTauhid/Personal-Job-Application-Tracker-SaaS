@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { LoginForm } from "@/features/auth/components/login-form";
@@ -15,7 +16,13 @@ export default function LoginPage() {
             <span>Kembali ke Beranda</span>
           </Link>
         </div>
-        <LoginForm />
+        <Suspense
+          fallback={
+            <div className="h-96 rounded-xl border border-border bg-surface animate-pulse" />
+          }
+        >
+          <LoginForm />
+        </Suspense>
       </div>
     </main>
   );

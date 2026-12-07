@@ -3,13 +3,20 @@ import type { ApiErrorResponse } from "@/types/api";
 
 export class ApiError extends Error {
   status: number;
+  code?: string;
   fields?: Record<string, string>;
 
-  constructor(message: string, status: number, fields?: Record<string, string>) {
+  constructor(
+    message: string,
+    status: number,
+    fields?: Record<string, string>,
+    code?: string
+  ) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.fields = fields;
+    this.code = code;
   }
 }
 
@@ -39,7 +46,9 @@ export function parseApiError(error: unknown): ApiError {
     if (status === 403) {
       return new ApiError(
         data?.message || "Anda tidak memiliki izin untuk melakukan tindakan ini.",
-        status
+        status,
+        data?.errors,
+        data?.code
       );
     }
 
@@ -88,7 +97,8 @@ export function parseApiError(error: unknown): ApiError {
     return new ApiError(
       data?.message || "Permintaan gagal. Periksa kembali input Anda.",
       status,
-      data?.errors
+      data?.errors,
+      data?.code
     );
   }
 

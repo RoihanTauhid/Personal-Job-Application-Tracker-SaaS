@@ -13,12 +13,23 @@ type LoginRequest struct {
 	Password string `json:"password" binding:"required"`
 }
 
+type VerifyOTPRequest struct {
+	Email string `json:"email" binding:"required,email"`
+	Code  string `json:"code" binding:"required,len=6"`
+}
+
+type ResendOTPRequest struct {
+	Email string `json:"email" binding:"required,email"`
+}
+
 type UserSummaryDTO struct {
-	ID            uuid.UUID `json:"id"`
-	FullName      string    `json:"full_name"`
-	Email         string    `json:"email"`
-	Role          string    `json:"role"`
-	AccountStatus string    `json:"account_status"`
+	ID                   uuid.UUID `json:"id"`
+	FullName             string    `json:"full_name"`
+	Email                string    `json:"email"`
+	Role                 string    `json:"role"`
+	AccountStatus        string    `json:"account_status"`
+	EmailVerified        bool      `json:"email_verified"`
+	RequiresVerification bool      `json:"requires_verification,omitempty"`
 }
 
 type LoginResponseData struct {

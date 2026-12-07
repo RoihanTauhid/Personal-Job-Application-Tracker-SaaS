@@ -5,6 +5,7 @@ import "net/http"
 // AppError represents a structured domain or HTTP error safe to return to clients.
 type AppError struct {
 	StatusCode int
+	Code       string
 	Message    string
 	Fields     map[string]string
 	Err        error
@@ -31,6 +32,10 @@ func Unauthorized(message string) *AppError {
 
 func Forbidden(message string) *AppError {
 	return &AppError{StatusCode: http.StatusForbidden, Message: message}
+}
+
+func ForbiddenCode(code, message string) *AppError {
+	return &AppError{StatusCode: http.StatusForbidden, Code: code, Message: message}
 }
 
 func NotFound(message string) *AppError {

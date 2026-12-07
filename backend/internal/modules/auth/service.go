@@ -2,7 +2,11 @@ package auth
 
 import (
 	"context"
+	"crypto/rand"
+	"crypto/subtle"
 	"errors"
+	"fmt"
+	"math/big"
 	"strings"
 	"time"
 
@@ -11,25 +15,73 @@ import (
 
 	"personal-job-tracker/internal/config"
 	"personal-job-tracker/internal/models"
+	"personal-job-tracker/internal/platform/mailer"
 	apperrors "personal-job-tracker/internal/shared/errors"
 	"personal-job-tracker/internal/shared/security"
 	"personal-job-tracker/internal/shared/validator"
 )
 
+const (
+	otpMaxAttempts     = 5
+	otpResendCooldown  = 60 * time.Second
+)
+
 type Service interface {
 	Register(ctx context.Context, req RegisterRequest) (*UserSummaryDTO, error)
 	Login(ctx context.Context, req LoginRequest) (*AuthTokens, error)
+	VerifyOTP(ctx context.Context, req VerifyOTPRequest) error
+	ResendOTP(ctx context.Context, req ResendOTPRequest) error
 	Refresh(ctx context.Context, rawRefreshToken string) (*AuthTokens, error)
 	Logout(ctx context.Context, rawRefreshToken string) error
 }
 
 type service struct {
-	repo Repository
-	cfg  *config.Config
+	repo   Repository
+	cfg    *config.Config
+	mailer mailer.Mailer
 }
 
-func NewService(repo Repository, cfg *config.Config) Service {
-	return &service{repo: repo, cfg: cfg}
+func NewService(repo Repository, cfg *config.Config, mail mailer.Mailer) Service {
+	return &service{repo: repo, cfg: cfg, mailer: mail}
+}
+
+func generateSixDigitOTP() (string, error) {
+	n, err := rand.Int(rand.Reader, big.NewInt(1000000))
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("%06d", n.Int64()), nil
+}
+
+func (s *service) issueAndSendOTP(ctx context.Context, user *models.User) error {
+	code, err := generateSixDigitOTP()
+	if err != nil {
+		return apperrors.Internal(err)
+	}
+
+	ttl := s.cfg.OTPTTLMinutes
+	if ttl <= 0 {
+		ttl = 10
+	}
+
+	now := time.Now().UTC()
+	otp := &models.EmailVerificationOTP{
+		ID:        uuid.New(),
+		UserID:    user.ID,
+		CodeHash:  security.HashToken(code),
+		ExpiresAt: now.Add(time.Duration(ttl) * time.Minute),
+		CreatedAt: now,
+	}
+	if err := s.repo.CreateOTP(ctx, otp); err != nil {
+		return apperrors.Internal(err)
+	}
+
+	if s.mailer != nil {
+		if err := s.mailer.SendVerificationOTP(ctx, user.Email, user.FullName, code, ttl); err != nil {
+			return apperrors.Internal(err)
+		}
+	}
+	return nil
 }
 
 func (s *service) Register(ctx context.Context, req RegisterRequest) (*UserSummaryDTO, error) {
@@ -55,13 +107,21 @@ func (s *service) Register(ctx context.Context, req RegisterRequest) (*UserSumma
 		return nil, apperrors.Internal(err)
 	}
 
+	now := time.Now().UTC()
+	var verifiedAt *time.Time
+	if !s.cfg.EmailVerificationRequired {
+		verifiedAt = &now
+	}
+
 	user := &models.User{
-		ID:            uuid.New(),
-		FullName:      fullName,
-		Email:         email,
-		PasswordHash:  hash,
-		Role:          models.RoleUser,
-		AccountStatus: models.AccountStatusActive,
+		ID:              uuid.New(),
+		FullName:        fullName,
+		Email:           email,
+		PasswordHash:    hash,
+		Role:            models.RoleUser,
+		AccountStatus:   models.AccountStatusActive,
+		EmailVerified:   !s.cfg.EmailVerificationRequired,
+		EmailVerifiedAt: verifiedAt,
 	}
 
 	if err := s.repo.CreateUser(ctx, user); err != nil {
@@ -72,12 +132,20 @@ func (s *service) Register(ctx context.Context, req RegisterRequest) (*UserSumma
 		return nil, apperrors.Internal(err)
 	}
 
+	if s.cfg.EmailVerificationRequired {
+		if err := s.issueAndSendOTP(ctx, user); err != nil {
+			return nil, err
+		}
+	}
+
 	return &UserSummaryDTO{
-		ID:            user.ID,
-		FullName:      user.FullName,
-		Email:         user.Email,
-		Role:          user.Role,
-		AccountStatus: user.AccountStatus,
+		ID:                   user.ID,
+		FullName:             user.FullName,
+		Email:                user.Email,
+		Role:                 user.Role,
+		AccountStatus:        user.AccountStatus,
+		EmailVerified:        user.EmailVerified,
+		RequiresVerification: s.cfg.EmailVerificationRequired,
 	}, nil
 }
 
@@ -99,6 +167,13 @@ func (s *service) Login(ctx context.Context, req LoginRequest) (*AuthTokens, err
 
 	if user.AccountStatus != models.AccountStatusActive {
 		return nil, apperrors.Forbidden("Account has been suspended")
+	}
+
+	if s.cfg.EmailVerificationRequired && !user.EmailVerified {
+		return nil, apperrors.ForbiddenCode(
+			"EMAIL_NOT_VERIFIED",
+			"Email Anda belum diverifikasi. Masukkan kode OTP yang dikirim ke email Anda.",
+		)
 	}
 
 	accessToken, err := security.GenerateAccessToken(user.ID, user.Email, s.cfg.JWTAccessSecret, s.cfg.JWTAccessTTL)
@@ -130,8 +205,88 @@ func (s *service) Login(ctx context.Context, req LoginRequest) (*AuthTokens, err
 			Email:         user.Email,
 			Role:          user.Role,
 			AccountStatus: user.AccountStatus,
+			EmailVerified: user.EmailVerified,
 		},
 	}, nil
+}
+
+func (s *service) VerifyOTP(ctx context.Context, req VerifyOTPRequest) error {
+	email := validator.NormalizeEmail(req.Email)
+	code := strings.TrimSpace(req.Code)
+	if len(code) != 6 {
+		return apperrors.Validation("Validasi gagal", map[string]string{
+			"code": "Kode OTP harus terdiri dari 6 digit angka",
+		})
+	}
+
+	user, err := s.repo.FindUserByEmail(ctx, email)
+	if err != nil {
+		if errors.Is(err, ErrNotFound) {
+			return apperrors.BadRequest("Kode OTP tidak valid atau sudah kedaluwarsa")
+		}
+		return apperrors.Internal(err)
+	}
+
+	if user.EmailVerified {
+		return nil
+	}
+
+	otp, err := s.repo.FindLatestOTPByUserID(ctx, user.ID)
+	if err != nil {
+		if errors.Is(err, ErrNotFound) {
+			return apperrors.BadRequest("Kode OTP tidak ditemukan. Silakan kirim ulang kode.")
+		}
+		return apperrors.Internal(err)
+	}
+
+	if otp.ConsumedAt != nil {
+		return apperrors.BadRequest("Kode OTP sudah digunakan. Silakan kirim ulang kode baru.")
+	}
+
+	now := time.Now().UTC()
+	if now.After(otp.ExpiresAt) {
+		return apperrors.BadRequest("Kode OTP sudah kedaluwarsa. Silakan kirim ulang kode baru.")
+	}
+
+	if otp.Attempts >= otpMaxAttempts {
+		return apperrors.TooManyRequests("Terlalu banyak percobaan kode OTP salah. Silakan kirim ulang kode baru.")
+	}
+
+	expectedHash := security.HashToken(code)
+	if subtle.ConstantTimeCompare([]byte(expectedHash), []byte(otp.CodeHash)) != 1 {
+		_ = s.repo.IncrementOTPAttempts(ctx, otp.ID)
+		return apperrors.BadRequest("Kode OTP yang Anda masukkan salah.")
+	}
+
+	if err := s.repo.ConsumeOTPAndVerifyUser(ctx, otp.ID, user.ID, now); err != nil {
+		return apperrors.Internal(err)
+	}
+	return nil
+}
+
+func (s *service) ResendOTP(ctx context.Context, req ResendOTPRequest) error {
+	email := validator.NormalizeEmail(req.Email)
+	user, err := s.repo.FindUserByEmail(ctx, email)
+	if err != nil {
+		if errors.Is(err, ErrNotFound) {
+			return nil
+		}
+		return apperrors.Internal(err)
+	}
+
+	if user.EmailVerified {
+		return nil
+	}
+
+	latest, err := s.repo.FindLatestOTPByUserID(ctx, user.ID)
+	if err != nil && !errors.Is(err, ErrNotFound) {
+		return apperrors.Internal(err)
+	}
+	if latest != nil && time.Since(latest.CreatedAt) < otpResendCooldown {
+		return apperrors.TooManyRequests("Tunggu 60 detik sebelum mengirim ulang kode OTP.")
+	}
+
+	return s.issueAndSendOTP(ctx, user)
 }
 
 func (s *service) Refresh(ctx context.Context, rawRefreshToken string) (*AuthTokens, error) {
@@ -181,6 +336,13 @@ func (s *service) Refresh(ctx context.Context, rawRefreshToken string) (*AuthTok
 		return nil, apperrors.Forbidden("Account has been suspended")
 	}
 
+	if s.cfg.EmailVerificationRequired && !user.EmailVerified {
+		return nil, apperrors.ForbiddenCode(
+			"EMAIL_NOT_VERIFIED",
+			"Email Anda belum diverifikasi. Masukkan kode OTP yang dikirim ke email Anda.",
+		)
+	}
+
 	newAccessToken, err := security.GenerateAccessToken(user.ID, user.Email, s.cfg.JWTAccessSecret, s.cfg.JWTAccessTTL)
 	if err != nil {
 		return nil, apperrors.Internal(err)
@@ -211,6 +373,7 @@ func (s *service) Refresh(ctx context.Context, rawRefreshToken string) (*AuthTok
 			Email:         user.Email,
 			Role:          user.Role,
 			AccountStatus: user.AccountStatus,
+			EmailVerified: user.EmailVerified,
 		},
 	}, nil
 }

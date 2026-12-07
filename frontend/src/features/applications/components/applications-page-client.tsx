@@ -5,14 +5,19 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Briefcase, Plus, SearchX } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { LoadingState } from "@/components/shared/loading";
 import { parseApiError } from "@/lib/api/api-error";
+import { getStatusLabel } from "@/lib/constants/enums";
 import {
   useApplications,
   useSoftDeleteApplication,
+  useUpdateApplicationStatus,
 } from "../hooks/use-applications";
 import type {
   ApplicationFilters,
@@ -48,10 +53,18 @@ export function ApplicationsPageClient() {
   const [deleteTarget, setDeleteTarget] = useState<ApplicationListItem | null>(
     null
   );
+  const [pendingStatusChange, setPendingStatusChange] = useState<{
+    item: ApplicationListItem;
+    nextStatus: string;
+  } | null>(null);
+  const [appliedDateInput, setAppliedDateInput] = useState(() =>
+    new Date().toISOString().slice(0, 10)
+  );
 
   const { data, isLoading, isError, error, refetch } =
     useApplications(filters);
   const deleteMutation = useSoftDeleteApplication();
+  const statusMutation = useUpdateApplicationStatus();
 
   const updateUrlParams = useCallback(
     (patch: Partial<ApplicationFilters>) => {
@@ -91,6 +104,51 @@ export function ApplicationsPageClient() {
       await deleteMutation.mutateAsync(deleteTarget.id);
       toast.success("Lamaran dipindahkan ke Trash");
       setDeleteTarget(null);
+    } catch (err) {
+      toast.error(parseApiError(err).message);
+    }
+  };
+
+  const handleStatusChange = async (
+    item: ApplicationListItem,
+    nextStatus: string
+  ) => {
+    if (nextStatus === item.status) return;
+    if (nextStatus !== "Wishlist" && !item.applied_at) {
+      setAppliedDateInput(new Date().toISOString().slice(0, 10));
+      setPendingStatusChange({ item, nextStatus });
+      return;
+    }
+
+    try {
+      await statusMutation.mutateAsync({
+        id: item.id,
+        payload: { status: nextStatus },
+      });
+      toast.success(
+        `Status ${item.company_name} diubah ke ${getStatusLabel(nextStatus)}`
+      );
+    } catch (err) {
+      toast.error(parseApiError(err).message);
+    }
+  };
+
+  const handleConfirmAppliedDate = async () => {
+    if (!pendingStatusChange || !appliedDateInput) return;
+    try {
+      await statusMutation.mutateAsync({
+        id: pendingStatusChange.item.id,
+        payload: {
+          status: pendingStatusChange.nextStatus,
+          applied_at: appliedDateInput,
+        },
+      });
+      toast.success(
+        `Status ${pendingStatusChange.item.company_name} diubah ke ${getStatusLabel(
+          pendingStatusChange.nextStatus
+        )}`
+      );
+      setPendingStatusChange(null);
     } catch (err) {
       toast.error(parseApiError(err).message);
     }
@@ -164,7 +222,13 @@ export function ApplicationsPageClient() {
         <ApplicationTable
           items={data.data}
           meta={data.meta}
+          updatingId={
+            statusMutation.isPending ? statusMutation.variables?.id : null
+          }
           onPageChange={(page) => updateUrlParams({ page })}
+          onStatusChange={(item, nextStatus) =>
+            void handleStatusChange(item, nextStatus)
+          }
           onEdit={handleOpenEdit}
           onDelete={(item) => setDeleteTarget(item)}
         />
@@ -193,6 +257,54 @@ export function ApplicationsPageClient() {
         confirmLabel="Pindahkan ke Trash"
         isLoading={deleteMutation.isPending}
       />
+
+      <Dialog
+        open={Boolean(pendingStatusChange)}
+        onClose={() => setPendingStatusChange(null)}
+        maxWidthClassName="max-w-sm"
+      >
+        <div className="p-6 flex flex-col gap-4">
+          <div>
+            <h2 className="text-base font-bold text-on-surface">
+              Masukkan Tanggal Melamar
+            </h2>
+            <p className="mt-1 text-xs text-text-secondary">
+              Status selain Disimpan memerlukan tanggal melamar untuk{" "}
+              <strong className="font-medium text-on-surface">
+                {pendingStatusChange?.item.company_name}
+              </strong>
+              .
+            </p>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="inline-applied-date">Tanggal Melamar</Label>
+            <Input
+              id="inline-applied-date"
+              type="date"
+              value={appliedDateInput}
+              onChange={(e) => setAppliedDateInput(e.target.value)}
+            />
+          </div>
+          <div className="flex justify-end gap-2 pt-1">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setPendingStatusChange(null)}
+            >
+              Batal
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={!appliedDateInput || statusMutation.isPending}
+              onClick={() => void handleConfirmAppliedDate()}
+            >
+              {statusMutation.isPending ? "Menyimpan..." : "Simpan Status"}
+            </Button>
+          </div>
+        </div>
+      </Dialog>
     </div>
   );
 }

@@ -148,3 +148,17 @@ type AdminActivityLog struct {
 func (AdminActivityLog) TableName() string {
 	return "admin_activity_logs"
 }
+
+type EmailVerificationOTP struct {
+	ID         uuid.UUID  `gorm:"type:uuid;primaryKey;default:gen_random_uuid()"`
+	UserID     uuid.UUID  `gorm:"type:uuid;not null;index"`
+	CodeHash   string     `gorm:"type:varchar(64);not null"`
+	ExpiresAt  time.Time  `gorm:"type:timestamptz;not null"`
+	Attempts   int        `gorm:"not null;default:0"`
+	ConsumedAt *time.Time `gorm:"type:timestamptz"`
+	CreatedAt  time.Time  `gorm:"not null;default:now()"`
+}
+
+func (EmailVerificationOTP) TableName() string {
+	return "email_verification_otps"
+}
