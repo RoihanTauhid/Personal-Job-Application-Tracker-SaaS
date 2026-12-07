@@ -1,7 +1,7 @@
 .env
 .env.local
-storage/
-!storage/cvs/.gitkeep
+/storage/cvs/*
+!/storage/cvs/.gitkeep
 tmp/
 bin/
 *.exe

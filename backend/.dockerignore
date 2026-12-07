@@ -1,8 +1,8 @@
 .env
 .env.*
 !.env.example
-storage/
-!storage/cvs/.gitkeep
+/storage/cvs/*
+!/storage/cvs/.gitkeep
 *.log
 .git
 .DS_Store
