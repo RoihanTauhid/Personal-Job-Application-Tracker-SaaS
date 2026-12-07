@@ -47,7 +47,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd pg_isready
+          --health-cmd "pg_isready -U roii -d personal_job_tracker_test"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
@@ -63,7 +63,7 @@ jobs:
           TEST_DB_USER: roii
         run: |
           go vet ./...
-          go test -race ./...
+          go test -p 1 -race ./...
 
   frontend-check:
     needs: detect-changes
@@ -114,11 +114,14 @@ jobs:
           cache-from: type=gha,scope=backend
           cache-to: type=gha,scope=backend,mode=max
       - name: Trigger Coolify Backend Webhook (optional)
-        if: secrets.COOLIFY_BACKEND_WEBHOOK != ''
         env:
           WEBHOOK_URL: ${{ secrets.COOLIFY_BACKEND_WEBHOOK }}
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
         run: |
+          if [ -z "$WEBHOOK_URL" ]; then
+            echo "COOLIFY_BACKEND_WEBHOOK belum disetel; lewati trigger otomatis."
+            exit 0
+          fi
           if [ -n "$COOLIFY_TOKEN" ]; then
             curl -fsSL -X GET "$WEBHOOK_URL" -H "Authorization: Bearer $COOLIFY_TOKEN"
           else
@@ -153,11 +156,14 @@ jobs:
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,scope=frontend,mode=max
       - name: Trigger Coolify Frontend Webhook (optional)
-        if: secrets.COOLIFY_FRONTEND_WEBHOOK != ''
         env:
           WEBHOOK_URL: ${{ secrets.COOLIFY_FRONTEND_WEBHOOK }}
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
         run: |
+          if [ -z "$WEBHOOK_URL" ]; then
+            echo "COOLIFY_FRONTEND_WEBHOOK belum disetel; lewati trigger otomatis."
+            exit 0
+          fi
           if [ -n "$COOLIFY_TOKEN" ]; then
             curl -fsSL -X GET "$WEBHOOK_URL" -H "Authorization: Bearer $COOLIFY_TOKEN"
           else
