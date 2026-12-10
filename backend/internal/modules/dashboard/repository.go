@@ -52,7 +52,7 @@ func (r *gormRepository) GetLatestApplications(ctx context.Context, userID uuid.
 	var items []models.Application
 	err := r.db.WithContext(ctx).
 		Where("user_id = ? AND deleted_at IS NULL", userID).
-		Order("updated_at DESC, created_at DESC").
+		Order("created_at DESC, id DESC").
 		Limit(limit).
 		Find(&items).Error
 	return items, err

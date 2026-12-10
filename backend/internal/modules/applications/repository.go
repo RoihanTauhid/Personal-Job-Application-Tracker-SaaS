@@ -63,7 +63,7 @@ func (r *gormRepository) List(ctx context.Context, userID uuid.UUID, q ListAppli
 
 	var items []models.Application
 	offset := (q.Page - 1) * q.Limit
-	if err := tx.Order("updated_at DESC, created_at DESC").
+	if err := tx.Order("created_at DESC, id DESC").
 		Limit(q.Limit).
 		Offset(offset).
 		Find(&items).Error; err != nil {

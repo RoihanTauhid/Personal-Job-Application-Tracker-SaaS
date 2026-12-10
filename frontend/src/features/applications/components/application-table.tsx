@@ -258,6 +258,9 @@ export function ApplicationTable({
         <table className="w-full border-collapse text-left">
           <thead className="border-b border-border bg-surface-subtle">
             <tr>
+              <th className="w-16 px-4 py-3 text-xs font-medium text-text-secondary">
+                No.
+              </th>
               <th className="px-4 py-3 text-xs font-medium text-text-secondary">
                 Perusahaan
               </th>
@@ -287,6 +290,9 @@ export function ApplicationTable({
                 key={item.id}
                 className="hover:bg-surface-subtle transition-colors duration-150"
               >
+                <td className="px-4 py-3 text-sm font-medium text-text-secondary tabular-nums">
+                  {meta.total - ((meta.page - 1) * meta.limit + idx)}
+                </td>
                 <td className="px-4 py-3 text-sm font-medium text-on-surface">
                   <Link
                     href={`/applications/${item.id}`}
@@ -353,20 +359,25 @@ export function ApplicationTable({
         {items.map((item, idx) => (
           <div key={item.id} className="px-4 py-3.5 flex flex-col gap-2">
             <div className="flex items-start justify-between gap-2">
-              <Link
-                href={`/applications/${item.id}`}
-                className="min-w-0 flex-1 group"
-              >
-                <p className="text-sm font-semibold text-on-surface truncate group-hover:text-primary transition-colors">
-                  {item.job_position}
-                </p>
-                <p className="text-xs text-text-secondary truncate mt-0.5">
-                  {item.company_name}
-                  {item.work_location
-                    ? ` · ${getWorkLocationLabel(item.work_location)}`
-                    : ""}
-                </p>
-              </Link>
+              <div className="flex min-w-0 flex-1 items-start gap-2">
+                <span className="pt-0.5 text-xs font-medium text-text-secondary tabular-nums">
+                  {meta.total - ((meta.page - 1) * meta.limit + idx)}.
+                </span>
+                <Link
+                  href={`/applications/${item.id}`}
+                  className="min-w-0 flex-1 group"
+                >
+                  <p className="text-sm font-semibold text-on-surface truncate group-hover:text-primary transition-colors">
+                    {item.job_position}
+                  </p>
+                  <p className="text-xs text-text-secondary truncate mt-0.5">
+                    {item.company_name}
+                    {item.work_location
+                      ? ` · ${getWorkLocationLabel(item.work_location)}`
+                      : ""}
+                  </p>
+                </Link>
+              </div>
 
               <div className="flex items-center gap-1 shrink-0">
                 <InlineStatusDropdown
